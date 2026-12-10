@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="uz" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assyst Web — Test va Imtihon Tizimi (Desktop Versiyasi)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Maxsus animatsiyalar va silliq o'tishlar */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(99, 102, 241, 0.6);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Xabarnoma (Toast) konteyneri -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Yuqori Navigatsiya Paneli -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+        <!-- Logo va sarlavha -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('presentation')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+            <i class="fa-solid fa-graduation-cap text-lg"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">Assyst Web</span>
+              <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-300">
+                Desktop v2.0
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Test va Imtihon Tizimi — Noutbuk & Veb Versiyasi</p>
+          </div>
+        </div>
+
+        <!-- Asosiy menyu tugmalari -->
+        <nav class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl overflow-x-auto max-w-full">
+          <button onclick="switchTab('presentation')" data-tab="presentation"
+            class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-display"></i>
+            <span>Asosiy / Taqdimot</span>
+          </button>
+          <button onclick="switchTab('quiz')" data-tab="quiz"
+            class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <span>Test Yechish (Demo)</span>
+          </button>
+          <button onclick="switchTab('builder')" data-tab="builder"
+            class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>Test Yaratish</span>
+          </button>
+          <button onclick="switchTab('upload')" data-tab="upload"
+            class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-file-import"></i>
+            <span>Fayl Yuklash (.qst/.json)</span>
+          </button>
+        </nav>
+
+        <!-- O'ng tarafdagi tezkor tugmalar -->
+        <div class="flex items-center gap-2">
+          <button onclick="toggleFullScreenPresentation()" title="To'liq ekranli taqdimot"
+            class="hidden md:flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 transition">
+            <i class="fa-solid fa-expand"></i>
+            <span>Taqdimot Ekrani</span>
+          </button>
+          <button id="theme-toggle" onclick="toggleTheme()" aria-label="Mavzuni o'zgartirish"
+            class="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-amber-400 transition">
+            <i id="theme-icon" class="fa-solid fa-moon"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Asosiy Kontent Qismi -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== 1. ASOSIY / TAQDIMOT BO'LIMI ==================== -->
+    <section id="tab-presentation" class="tab-content animate-fade-in space-y-8">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-brand-900 to-indigo-950 text-white p-6 sm:p-10 lg:p-12 shadow-xl border border-indigo-500/20">
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 text-indigo-200 text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              Kross-platforma Veb & Desktop Yechim
+            </div>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight">
+              Assyst Test Tizimi Endi <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 to-cyan-300">Noutbuk va Brauzerda</span>
+            </h1>
+            <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+              Mobil qurilmalardagi mashhur <strong>Assyst</strong> platformasining kompyuter va noutbuklar uchun mo‘ljallangan zamonaviy veb-talqini. Hech qanday qo‘shimcha dastur o‘rnatmasdan testlarni yeching, yarating va tahlil qiling.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="switchTab('quiz')"
+                class="px-6 py-3.5 rounded-xl bg-brand-500 hover:bg-brand-400 text-white font-semibold shadow-lg shadow-brand-500/30 transition flex items-center gap-2">
+                <i class="fa-solid fa-play"></i>
+                <span>Jonli Testni Boshlash</span>
+              </button>
+              <button onclick="switchTab('builder')"
+                class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold backdrop-blur-sm border border-white/15 transition flex items-center gap-2">
+                <i class="fa-solid fa-plus"></i>
+                <span>Yangi Test Tuzish</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Interaktiv Slayd Kartochkasi (Taqdimot uchun) -->
+          <div class="lg:col-span-5">
+            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-6 shadow-2xl space-y-4">
+              <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-indigo-200">
+                  Taqdimot Slaydi <span id="slide-counter">1 / 4</span>
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="prevSlide()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition" title="Oldingi slayd">
+                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                  </button>
+                  <button onclick="nextSlide()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition" title="Keyingi slayd">
+                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div id="slide-body" class="min-h-[190px] flex flex-col justify-between space-y-4">
+                <!-- JS orqali dinamik yangilanadi -->
+              </div>
+
+              <!-- Slayd indikatorlari -->
+              <div class="flex items-center justify-center gap-2 pt-2" id="slide-dots"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Asosiy Imkoniyatlar Grid -->
+      <div>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Platformaning Asosiy Afzalliklari</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Taqdimot davomida namoyish etish uchun asosiy texnik imkoniyatlar</p>
+          </div>
+          <span class="text-xs font-medium text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/60 px-3 py-1.5 rounded-lg border border-brand-200 dark:border-brand-800">
+            100% Brauzerda Ishlaydi (Offline Ready)
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+            <div class="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl mb-4">
+              <i class="fa-solid fa-laptop-code"></i>
+            </div>
+            <h3 class="font-bold text-lg mb-2">Kross-platforma</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Windows, macOS va Linux noutbuklarida qo‘shimcha emulyatorsiz, to‘g‘ridan-to‘g‘ri brauzerda tezkor ishlaydi.
+            </p>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl mb-4">
+              <i class="fa-solid fa-file-zipper"></i>
+            </div>
+            <h3 class="font-bold text-lg mb-2">Fayllar Mosligi</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Klassik <code>.qst</code>, <code>.txt</code> hamda zamonaviy <code>.json</code> test bazalarini yuklash va eksport qilish imkoniyati.
+            </p>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+            <div class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl mb-4">
+              <i class="fa-solid fa-stopwatch"></i>
+            </div>
+            <h3 class="font-bold text-lg mb-2">Real-vaqt Nazorati</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Imtihon taymeri, savollar xaritasi, belgilab qo‘yish (flag) va natijalarni avtomatik tahlil qilish tizimi.
+            </p>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+            <div class="w-12 h-12 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xl mb-4">
+              <i class="fa-solid fa-chart-pie"></i>
+            </div>
+            <h3 class="font-bold text-lg mb-2">Tahlil va Sertifikat</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Test yakunida har bir savol bo‘yicha izohli tahlil hamda taqdimot uchun natija varaqasi shakllantiriladi.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tayyor Demo Testlar Ro'yxati -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white">Taqdimot Uchun Tayyor Test Bazalari</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Istalgan fanni tanlab, test jarayonini darhol namoyish qiling</p>
+          </div>
+          <span id="total-banks-badge" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+            3 ta fan mavjud
+          </span>
+        </div>
+
+        <div id="demo-banks-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- JS orqali to'ldiriladi -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. TEST YECHISH (SIMULYATOR) ==================== -->
+    <section id="tab-quiz" class="tab-content hidden animate-fade-in space-y-6">
+      <!-- Yuqori boshqaruv paneli -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 flex items-center justify-center font-bold text-lg">
+            <i class="fa-solid fa-book-open"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="quiz-title" class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Informatika va Axborot Texnologiyalari</h2>
+            </div>
+            <p id="quiz-subtitle" class="text-xs text-slate-500 dark:text-slate-400">5 ta savol • 10 daqiqa vaqt</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Fan tanlash -->
+          <select id="bank-selector" onchange="selectTestBank(this.value)"
+            class="px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </select>
+
+          <!-- Taymer -->
+          <div id="timer-box" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-mono font-bold text-sm">
+            <i class="fa-regular fa-clock"></i>
+            <span id="timer-display">10:00</span>
+          </div>
+
+          <!-- Qayta boshlash -->
+          <button onclick="restartCurrentQuiz()" title="Testni qaytadan boshlash"
+            class="px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span class="hidden sm:inline">Qayta boshlash</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-semibold mb-2">
+          <span class="text-slate-600 dark:text-slate-400">Jarayon: <span id="progress-text" class="text-brand-600 dark:text-brand-400">0 / 5 javob berildi</span></span>
+          <span id="progress-percent" class="text-slate-700 dark:text-slate-300">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Asosiy Test Maydoni + Savollar Xaritasi -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Chap taraf: Savol kartasi -->
+        <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between min-h-[400px]">
+          <div>
+            <!-- Savol raqami va Flag -->
+            <div class="flex items-center justify-between gap-4 mb-6">
+              <span id="question-badge" class="px-3.5 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-950/70 text-brand-700 dark:text-brand-300 text-xs font-bold">
+                Savol 1 / 5
+              </span>
+              <button id="flag-btn" onclick="toggleFlagQuestion()"
+                class="px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                <i class="fa-regular fa-flag"></i>
+                <span>Keyinroq ko‘rish (Belgilash)</span>
+              </button>
+            </div>
+
+            <!-- Savol matni -->
+            <h3 id="question-text" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-relaxed mb-6">
+              Savol yuklanmoqda...
+            </h3>
+
+            <!-- Variantlar ro'yxati -->
+            <div id="options-container" class="space-y-3">
+              <!-- JS orqali render qilinadi -->
+            </div>
+
+            <!-- Darhol izoh (Review rejimida ko'rinadi) -->
+            <div id="explanation-box" class="hidden mt-6 p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/80 text-sm">
+              <div class="font-bold text-indigo-800 dark:text-indigo-300 flex items-center gap-2 mb-1">
+                <i class="fa-solid fa-circle-info"></i>
+                <span>Izoh:</span>
+              </div>
+              <p id="explanation-text" class="text-indigo-900/90 dark:text-indigo-200"></p>
+            </div>
+          </div>
+
+          <!-- Pastki navigatsiya tugmalari -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-8 mt-6 border-t border-slate-100 dark:border-slate-800">
+            <button id="prev-q-btn" onclick="navigateQuestion(-1)"
+              class="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold text-sm hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-2">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Oldingi</span>
+            </button>
+
+            <div class="flex items-center gap-3">
+              <button id="finish-quiz-btn" onclick="finishQuiz()"
+                class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition flex items-center gap-2">
+                <i class="fa-solid fa-check-double"></i>
+                <span>Testni Yakunlash</span>
+              </button>
+
+              <button id="next-q-btn" onclick="navigateQuestion(1)"
+                class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm shadow-md shadow-brand-600/20 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-2">
+                <span>Keyingi</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- O'ng taraf: Savollar Navigatsiya Xaritasi -->
+        <div class="lg:col-span-4 space-y-5">
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h4 class="font-bold text-base text-slate-900 dark:text-white mb-4 flex items-center justify-between">
+              <span>Savollar Xaritasi</span>
+              <span class="text-xs font-normal text-slate-500">Tezkor o‘tish</span>
+            </h4>
+
+            <div id="question-grid" class="grid grid-cols-5 gap-2.5 mb-6">
+              <!-- JS orqali tugmalar yaratiladi -->
+            </div>
+
+            <!-- Ranglar izohi -->
+            <div class="space-y-2 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-4 h-4 rounded-md bg-brand-600 inline-block"></span>
+                <span>Joriy faol savol</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-4 h-4 rounded-md bg-emerald-100 dark:bg-emerald-900/60 border border-emerald-400 inline-block"></span>
+                <span>Javob belgilangan</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-4 h-4 rounded-md bg-amber-100 dark:bg-amber-900/60 border border-amber-400 inline-block"></span>
+                <span>Keyinroq ko‘rish uchun belgilangan</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-4 h-4 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 inline-block"></span>
+                <span>Hali javob berilmagan</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Klaviatura yorliqlari eslatmasi -->
+          <div class="bg-slate-100/80 dark:bg-slate-900/60 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-1.5">
+            <div class="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+              <i class="fa-solid fa-keyboard text-brand-500"></i>
+              <span>Noutbuk klaviaturasi boshqaruvi:</span>
+            </div>
+            <p>• <kbd class="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border border-slate-300 dark:border-slate-700">1-4</kbd> — Variantni tanlash</p>
+            <p>• <kbd class="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border border-slate-300 dark:border-slate-700">←</kbd> / <kbd class="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border border-slate-300 dark:border-slate-700">→</kbd> — Oldingi / Keyingi savol</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. TEST YARATISH (KONSTRUKTOR) ==================== -->
+    <section id="tab-builder" class="tab-content hidden animate-fade-in space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Test Konstruktori</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">O‘z savollaringizni tuzing, tizimda darhol ishga tushiring yoki fayl sifatida yuklab oling</p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="runCustomBuiltTest()"
+              class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+              <i class="fa-solid fa-play"></i>
+              <span>Testni Ishga Tushirish</span>
+            </button>
+            <button onclick="downloadBuiltTest('json')"
+              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-sm font-semibold transition flex items-center gap-2">
+              <i class="fa-solid fa-download"></i>
+              <span>.JSON Yuklash</span>
+            </button>
+            <button onclick="downloadBuiltTest('qst')"
+              class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-sm font-semibold transition flex items-center gap-2">
+              <i class="fa-solid fa-file-export"></i>
+              <span>.QST Formatda Yuklash</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Test nomi va vaqti -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-6">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Test / Fan Nomi</label>
+            <input id="builder-title" type="text" value="Mening Taqdimot Testim"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Ajratilgan Vaqt (daqiqa)</label>
+            <input id="builder-duration" type="number" min="1" max="180" value="10"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+
+        <!-- Yangi savol qo'shish formasi -->
+        <div class="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/80 space-y-4">
+          <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-circle-plus text-brand-600"></i>
+            <span>Yangi Savol Qo‘shish</span>
+          </h3>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Savol matni</label>
+            <textarea id="new-q-text" rows="2" placeholder="Masalan: O'zbekiston Respublikasi Konstitutsiyasi qachon qabul qilingan?"
+              class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">A variant</label>
+              <input id="new-opt-0" type="text" placeholder="Birinchi javob varianti"
+                class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">B variant</label>
+              <input id="new-opt-1" type="text" placeholder="Ikkinchi javob varianti"
+                class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">C variant</label>
+              <input id="new-opt-2" type="text" placeholder="Uchinchi javob varianti"
+                class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">D variant</label>
+              <input id="new-opt-3" type="text" placeholder="To'rtinchi javob varianti"
+                class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">To‘g‘ri javob</label>
+              <select id="new-correct-idx"
+                class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="0">A variant</option>
+                <option value="1">B variant</option>
+                <option value="2">C variant</option>
+                <option value="3">D variant</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Izoh (ixtiyoriy)</label>
+              <input id="new-q-exp" type="text" placeholder="Test yakunida ko'rinadigan qisqacha izoh..."
+                class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <button onclick="addQuestionToBuilder()"
+              class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-brand-600 hover:bg-slate-800 dark:hover:bg-brand-500 text-white text-sm font-semibold transition flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i>
+              <span>Ro‘yxatga Qo‘shish</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tuzilgan savollar ro'yxati -->
+        <div class="mt-8">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-lg text-slate-900 dark:text-white">
+              Tuzilgan Savollar (<span id="builder-count">0</span>)
+            </h3>
+            <button onclick="clearBuilderQuestions()" class="text-xs font-semibold text-rose-600 hover:underline">
+              Barchasini tozalash
+            </button>
+          </div>
+          <div id="builder-questions-list" class="space-y-3">
+            <!-- JS orqali render qilinadi -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. FAYL YUKLASH (.QST / .JSON / .TXT) ==================== -->
+    <section id="tab-upload" class="tab-content hidden animate-fade-in space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Chap taraf: Drag & Drop yuklash zonasi -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Test Faylini Yuklash</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">
+              Kompyuteringizdagi <code>.json</code>, <code>.qst</code> yoki oddiy matnli <code>.txt</code> test fayllarini yuklab, darhol simulyatorda oching.
+            </p>
+          </div>
+
+          <!-- Dropzone -->
+          <div id="dropzone" onclick="document.getElementById('file-input').click()"
+            class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-brand-500 dark:hover:border-brand-400 rounded-3xl p-8 sm:p-12 text-center cursor-pointer transition bg-slate-50/70 dark:bg-slate-800/30 group">
+            <input id="file-input" type="file" accept=".json,.txt,.qst,.qsz" class="hidden" onchange="handleFileUpload(event)" />
+            <div class="w-16 h-16 rounded-2xl bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 flex items-center justify-center text-2xl mx-auto mb-4 group-hover:scale-110 transition">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <h3 class="font-bold text-lg text-slate-900 dark:text-white mb-1">
+              Faylni shu yerga tashlang yoki tanlang
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">
+              Qo‘llab-quvvatlanadigan formatlar: <strong>.JSON, .QST, .TXT</strong>
+            </p>
+            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold shadow-sm">
+              <i class="fa-solid fa-folder-open"></i>
+              <span>Kompyuterdan fayl tanlash</span>
+            </span>
+          </div>
+
+          <!-- Namuna fayl yuklab olish -->
+          <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs sm:text-sm">
+              <p class="font-semibold text-slate-800 dark:text-slate-200">Sinab ko‘rish uchun namuna fayl kerakmi?</p>
+              <p class="text-slate-500 dark:text-slate-400">Tayyor namuna faylni yuklab oling va qayta yuklab ko‘rsating.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="downloadSampleFile('qst')"
+                class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                Namuna .QST
+              </button>
+              <button onclick="downloadSampleFile('json')"
+                class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                Namuna .JSON
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- O'ng taraf: Formatlar qo'llanmasi -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+          <h3 class="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-code text-brand-500"></i>
+            <span>Qo‘llab-quvvatlanadigan Sintaksis</span>
+          </h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            Assyst Web matnli <code>.qst</code> / <code>.txt</code> fayllarni avtomatik tahlil qiladi (<code>?</code> — savol, <code>+</code> — to‘g‘ri javob, <code>-</code> — noto‘g‘ri javob).
+          </p>
+
+          <div class="bg-slate-900 text-slate-200 rounded-2xl p-4 font-mono text-xs overflow-x-auto leading-relaxed">
+            <div class="text-slate-400 mb-1">// .QST yoki .TXT fayl namunasi:</div>
+            <div class="text-emerald-400">? O'zbekistonning poytaxti qaysi shahar?</div>
+            <div class="text-amber-300">+ Toshkent</div>
+            <div>- Samarqand</div>
+            <div>- Buxoro</div>
+            <div>- Xiva</div>
+            <br />
+            <div class="text-emerald-400">? 1 bayt necha bitga teng?</div>
+            <div>- 4 bit</div>
+            <div class="text-amber-300">+ 8 bit</div>
+            <div>- 16 bit</div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-xs text-amber-800 dark:text-amber-200 space-y-1">
+            <p class="font-bold"><i class="fa-solid fa-lightbulb mr-1"></i> Taqdimot uchun maslahat:</p>
+            <p>Oddiy Bloknot (Notepad) da yuqoridagi kabi savollar yozib <code>test.qst</code> nomi bilan saqlang va shu yerga tashlang — tizim uni soniyalar ichida interaktiv imtihonga aylantiradi.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== NATIJA VA SERTIFIKAT MODALI ==================== -->
+  <div id="result-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-xl w-full p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-2xl animate-fade-in my-auto">
+      <div class="text-center space-y-3">
+        <div id="result-icon-wrapper" class="w-20 h-20 rounded-full mx-auto flex items-center justify-center text-3xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Imtihon Yakunlandi!</h2>
+        <p id="result-test-name" class="text-sm font-medium text-slate-500 dark:text-slate-400">Informatika va Axborot Texnologiyalari</p>
+      </div>
+
+      <!-- Statistika kartochkalari -->
+      <div class="grid grid-cols-3 gap-3 my-6">
+        <div class="bg-slate-50 dark:bg-slate-800/80 p-4 rounded-2xl text-center border border-slate-200/70 dark:border-slate-700">
+          <div id="res-score-percent" class="text-2xl font-extrabold text-brand-600 dark:text-brand-400">80%</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Natija</div>
+        </div>
+        <div class="bg-emerald-50 dark:bg-emerald-950/40 p-4 rounded-2xl text-center border border-emerald-200/70 dark:border-emerald-800">
+          <div id="res-correct-count" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">4 / 5</div>
+          <div class="text-xs text-emerald-700 dark:text-emerald-300 mt-1">To‘g‘ri javob</div>
+        </div>
+        <div class="bg-amber-50 dark:bg-amber-950/40 p-4 rounded-2xl text-center border border-amber-200/70 dark:border-amber-800">
+          <div id="res-time-spent" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400">01:24</div>
+          <div class="text-xs text-amber-700 dark:text-amber-300 mt-1">Sarflangan vaqt</div>
+        </div>
+      </div>
+
+      <!-- Baho xulosasi -->
+      <div id="res-verdict" class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 text-center text-sm font-semibold text-slate-800 dark:text-slate-200 mb-6">
+        Ajoyib natija! Siz mavzuni yuqori darajada o‘zlashtirgansiz.
+      </div>
+
+      <!-- Tugmalar -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button onclick="reviewAnswersFromModal()"
+          class="flex-1 py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-magnifying-glass-chart"></i>
+          <span>Xatolarni Tahlil Qilish</span>
+        </button>
+        <button onclick="closeResultModal(); restartCurrentQuiz();"
+          class="flex-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-sm transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span>Qayta Topshirish</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-700 dark:text-slate-300">Assyst Web Desktop</span>
+        <span>•</span>
+        <span>Taqdimot va Ta’lim Platformasi</span>
+      </div>
+      <div>
+        Veb-saytga joylashtirish uchun tayyorlangan avtonom versiya (HTML5 + Tailwind CSS)
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT MANTIQI ==================== -->
+  <script>
+    // 1. TAQDIMOT SLAYDLARI MA'LUMOTLARI
+    const presentationSlides = [
+      {
+        badge: "Muammo va Yechim",
+        title: "Nima uchun Assyst Web kerak?",
+        desc: "Mobil ilova kichik ekranda uzoq imtihonlar uchun noqulay. Veb-versiya noutbuk va kompyuterlarda keng ekran, klaviatura boshqaruvi va tezkor tahlil beradi.",
+        icon: "fa-laptop"
+      },
+      {
+        badge: "Fayl Ekotizimi",
+        title: ".QST va .JSON bilan To‘liq Moslik",
+        desc: "O‘qituvchilar tomonidan tayyorlangan an'anaviy .qst bazalarni konvertatsiyasiz yuklab olish va yangi testlarni eksport qilish mumkin.",
+        icon: "fa-file-code"
+      },
+      {
+        badge: "Avtonom Ishlash",
+        title: "Internet Uzilganda Ham Ishlaydi",
+        desc: "Barcha hisob-kitoblar va taymer brauzer xotirasida (Client-side) bajariladi. Imtihon paytida tarmoq uzilishi natijalarni yo‘qotmaydi.",
+        icon: "fa-shield-halved"
+      },
+      {
+        badge: "O‘rnatish Shart Emas",
+        title: "Har Qanday Noutbukda Bir Zumda Ochiladi",
+        desc: "Windows, macOS yoki Linux — farqi yo‘q. Shunchaki havola orqali kiring va ishni boshlang.",
+        icon: "fa-rocket"
+      }
+    ];
+    let currentSlideIdx = 0;
+
+    // 2. TAYYOR TEST BAZALARI (O'ZBEK TILIDA)
+    const testBanks = [
+      {
+        id: "info",
+        title: "Informatika va Axborot Texnologiyalari",
+        category: "Texnologiya",
+        durationMinutes: 10,
+        description: "Kompyuter arxitekturasi, tarmoqlar va dasturlash asoslari bo‘yicha demo test.",
+        questions: [
+          {
+            question: "Zamonaviy veb-brauzerlarda sahifaning tuzilishini belgilovchi asosiy belgilash tili qaysi?",
+            options: ["HTML5", "Python", "SQL", "C++"],
+            correct: 0,
+            explanation: "HTML (HyperText Markup Language) barcha veb-sahifalarning asosiy skeleti va tuzilishini yaratish uchun ishlatiladi."
+          },
+          {
+            question: "Operativ xotira (RAM) ning asosiy vazifasi nimadan iborat?",
+            options: [
+              "Ma'lumotlarni doimiy saqlash",
+              "Ishlab turgan dasturlar ma'lumotlarini vaqtinchalik tezkor saqlash",
+              "Monitor ekraniga tasvir uzatish",
+              "Internet tezligini oshirish"
+            ],
+            correct: 1,
+            explanation: "RAM (Random Access Memory) protsessor tezkor murojaat qilishi uchun joriy jarayonlarni vaqtinchalik saqlaydi."
+          },
+          {
+            question: "1 Kilobayt (KB) xalqaro ikkilik tizimda (KiB) necha baytga teng?",
+            options: ["1000 bayt", "512 bayt", "1024 bayt", "2048 bayt"],
+            correct: 2,
+            explanation: "Ikkilik sanoq tizimida 2 ning 10-darajasi 1024 baytga teng."
+          },
+          {
+            question: "HTTPS protokolidagi 'S' harfi nimani anglatadi?",
+            options: ["Simple (Oddiy)", "Secure (Xavfsiz)", "System (Tizimli)", "Speed (Tezkor)"],
+            correct: 1,
+            explanation: "HTTPS — HyperText Transfer Protocol Secure bo‘lib, ma'lumotlarni shifrlangan holda uzatadi."
+          },
+          {
+            question: "Assyst Web tizimi qaysi operatsion tizimlarda ishlay oladi?",
+            options: [
+              "Faqat Windows 10 da",
+              "Faqat Android telefonlarda",
+              "Brauzer mavjud barcha tizimlarda (Windows, macOS, Linux)",
+              "Faqat maxsus serverlarda"
+            ],
+            correct: 2,
+            explanation: "Veb-texnologiyalarga asoslangani sababli zamonaviy brauzeri bor har qanday qurilmada ishlaydi."
+          }
+        ]
+      },
+      {
+        id: "math",
+        title: "Matematika va Mantiqiy Fikrlash",
+        category: "Aniq fanlar",
+        durationMinutes: 8,
+        description: "Algebraik ifodalar va mantiqiy masalalardan iborat tezkor sinov.",
+        questions: [
+          {
+            question: "Agar 3x + 7 = 22 bo‘lsa, x ning qiymati nechaga teng?",
+            options: ["3", "5", "7", "15"],
+            correct: 1,
+            explanation: "3x = 22 - 7 => 3x = 15 => x = 5."
+          },
+          {
+            question: "Uchburchakning ichki burchaklari yig‘indisi necha gradusga teng?",
+            options: ["90°", "180°", "270°", "360°"],
+            correct: 1,
+            explanation: "Yevklid geometriyasida har qanday uchburchakning ichki burchaklari yig‘indisi 180° ga teng."
+          },
+          {
+            question: "Ketma-ketlikni davom ettiring: 2, 6, 12, 20, 30, ...",
+            options: ["36", "40", "42", "44"],
+            correct: 2,
+            explanation: "Farqlar +4, +6, +8, +10 tarzida ortib bormoqda. Keyingi qo‘shiluvchi +12: 30 + 12 = 42."
+          },
+          {
+            question: "Tomoni 6 sm bo‘lgan kvadratning yuzi nimaga teng?",
+            options: ["12 sm²", "24 sm²", "36 sm²", "18 sm²"],
+            correct: 2,
+            explanation: "Kvadrat yuzi S = a² formula bilan topiladi: 6 × 6 = 36 sm²."
+          }
+        ]
+      },
+      {
+        id: "general",
+        title: "O‘zbekiston Tarixi va Umumiy Bilimlar",
+        category: "Gumanitar",
+        durationMinutes: 7,
+        description: "Tarixiy sanalar va umumiy dunyoqarash bo‘yicha bilimlar tekshiruvi.",
+        questions: [
+          {
+            question: "Samarqand shahridagi mashhur Registon ansambli nechta madrasadan iborat?",
+            options: ["2 ta", "3 ta", "4 ta", "5 ta"],
+            correct: 1,
+            explanation: "Registon maydonida Ulug‘bek, Sherdor va Tillakori madrasalari joylashgan."
+          },
+          {
+            question: "Buyuk alloma Muhammad al-Xorazmiy qaysi fan asoschisi sifatida dunyoga tanilgan?",
+            options: ["Kimyo", "Algebra", "Biologiya", "Geografiya"],
+            correct: 1,
+            explanation: "'Al-jabr val-muqobala' asari orqali algebra faniga asos solgan."
+          },
+          {
+            question: "O‘zbekiston Respublikasining davlat bayrog‘i qachon qabul qilingan?",
+            options: [
+              "1991-yil 1-sentabr",
+              "1991-yil 18-noyabr",
+              "1992-yil 2-iyul",
+              "1992-yil 8-dekabr"
+            ],
+            correct: 1,
+            explanation: "Davlat bayrog‘i 1991-yil 18-noyabrda qabul qilingan."
+          }
+        ]
+      }
+    ];
+
+    // 3. ILOVA HOLATI (STATE)
+    let activeBankIndex = 0;
+    let currentQuestionIndex = 0;
+    let userAnswers = []; // har bir savol uchun tanlangan indeks yoki null
+    let flaggedQuestions = []; // boolean massiv
+    let isReviewMode = false;
+    let timerInterval = null;
+    let remainingSeconds = 600;
+    let initialTotalSeconds = 600;
+
+    // Konstruktor savollari
+    let builderQuestions = [
+      {
+        question: "Taqdimot davomida yaratilgan birinchi namuna savol: Quyosh tizimidagi eng katta sayyora qaysi?",
+        options: ["Yer", "Mars", "Yupiter", "Saturn"],
+        correct: 2,
+        explanation: "Yupiter Quyosh tizimidagi eng yirik gaz giganti hisoblanadi."
+      }
+    ];
+
+    // ==================== INITSIALIZATSIYA ====================
+    document.addEventListener("DOMContentLoaded", () => {
+      initTheme();
+      renderPresentationSlide();
+      renderDemoBanksGrid();
+      populateBankSelector();
+      loadTestBank(0);
+      renderBuilderList();
+      setupDropzone();
+      switchTab("presentation");
+
+      // Klaviatura boshqaruvi
+      document.addEventListener("keydown", (e) => {
+        const quizVisible = !document.getElementById("tab-quiz").classList.contains("hidden");
+        const modalVisible = !document.getElementById("result-modal").classList.contains("hidden");
+        if (!quizVisible || modalVisible) return;
+
+        if (e.key === "ArrowRight") {
+          navigateQuestion(1);
+        } else if (e.key === "ArrowLeft") {
+          navigateQuestion(-1);
+        } else if (["1", "2", "3", "4"].includes(e.key) && !isReviewMode) {
+          const optIdx = parseInt(e.key, 10) - 1;
+          const q = testBanks[activeBankIndex].questions[currentQuestionIndex];
+          if (q && q.options[optIdx] !== undefined) {
+            selectOption(optIdx);
+          }
+        }
+      });
+    });
+
+    // ==================== MAVZU (DARK / LIGHT) ====================
+    function initTheme() {
+      const savedTheme = localStorage.getItem("assyst_theme");
+      if (savedTheme === "dark") {
+        document.documentElement.classList.add("dark");
+        document.getElementById("theme-icon").className = "fa-solid fa-sun";
+      }
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById("theme-icon");
+      if (html.classList.contains("dark")) {
+        html.classList.remove("dark");
+        localStorage.setItem("assyst_theme", "light");
+        icon.className = "fa-solid fa-moon";
+      } else {
+        html.classList.add("dark");
+        localStorage.setItem("assyst_theme", "dark");
+        icon.className = "fa-solid fa-sun";
+      }
+    }
+
+    // ==================== TAB NAVIGATSIYASI ====================
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-content").forEach((el) => el.classList.add("hidden"));
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add("bg-white", "dark:bg-slate-900", "text-brand-600", "dark:text-brand-400", "shadow-sm");
+          btn.classList.remove("text-slate-600", "dark:text-slate-400");
+        } else {
+          btn.classList.remove("bg-white", "dark:bg-slate-900", "text-brand-600", "dark:text-brand-400", "shadow-sm");
+          btn.classList.add("text-slate-600", "dark:text-slate-400");
+        }
+      });
+    }
+
+    // To'liq ekranli taqdimot rejimi
+    function toggleFullScreenPresentation() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {
+          showToast("Brauzer to'liq ekran rejimini blokladi.", "warning");
+        });
+        switchTab("presentation");
+        showToast("Taqdimot uchun to'liq ekran rejimi yoqildi (Chiqish: ESC)", "success");
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    // ==================== TAQDIMOT SLAYDLARI ====================
+    function renderPresentationSlide() {
+      const slide = presentationSlides[currentSlideIdx];
+      document.getElementById("slide-counter").textContent = `${currentSlideIdx + 1} / ${presentationSlides.length}`;
+
+      document.getElementById("slide-body").innerHTML = `
+        <div class="space-y-3 animate-fade-in">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-500/30 border border-indigo-400/30 flex items-center justify-center text-indigo-200">
+              <i class="fa-solid ${slide.icon}"></i>
+            </div>
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">${slide.badge}</span>
+          </div>
+          <h3 class="text-xl font-bold text-white leading-snug">${slide.title}</h3>
+          <p class="text-sm text-indigo-100/90 leading-relaxed">${slide.desc}</p>
+        </div>
+      `;
+
+      const dotsHtml = presentationSlides
+        .map(
+          (_, idx) => `
+          <button onclick="goToSlide(${idx})"
+            class="h-2 rounded-full transition-all ${idx === currentSlideIdx ? "w-7 bg-cyan-300" : "w-2 bg-white/30 hover:bg-white/50"}">
+          </button>`
+        )
+        .join("");
+      document.getElementById("slide-dots").innerHTML = dotsHtml;
+    }
+
+    function nextSlide() {
+      currentSlideIdx = (currentSlideIdx + 1) % presentationSlides.length;
+      renderPresentationSlide();
+    }
+
+    function prevSlide() {
+      currentSlideIdx = (currentSlideIdx - 1 + presentationSlides.length) % presentationSlides.length;
+      renderPresentationSlide();
+    }
+
+    function goToSlide(idx) {
+      currentSlideIdx = idx;
+      renderPresentationSlide();
+    }
+
+    // ==================== DEMO TEST BAZALARI ====================
+    function renderDemoBanksGrid() {
+      const grid = document.getElementById("demo-banks-grid");
+      document.getElementById("total-banks-badge").textContent = `${testBanks.length} ta fan mavjud`;
+
+      grid.innerHTML = testBanks
+        .map(
+          (bank, idx) => `
+          <div class="rounded-2xl p-5 border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-brand-400 dark:hover:border-brand-500 transition flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300">
+                  ${bank.category}
+                </span>
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                  <i class="fa-regular fa-clock mr-1"></i>${bank.durationMinutes} daq
+                </span>
+              </div>
+              <h3 class="font-bold text-base text-slate-900 dark:text-white mb-1.5">${bank.title}</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${bank.description}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                ${bank.questions.length} ta savol
+              </span>
+              <button onclick="startSpecificBank(${idx})"
+                class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                <span>Boshlash</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function populateBankSelector() {
+      const selector = document.getElementById("bank-selector");
+      selector.innerHTML = testBanks
+        .map((bank, idx) => `<option value="${idx}" ${idx === activeBankIndex ? "selected" : ""}>${bank.title}</option>`)
+        .join("");
+    }
+
+    function startSpecificBank(idx) {
+      loadTestBank(idx);
+      switchTab("quiz");
+    }
+
+    function selectTestBank(idx) {
+      loadTestBank(parseInt(idx, 10));
+    }
+
+    // ==================== TEST SIMULYATORI ====================
+    function loadTestBank(idx) {
+      activeBankIndex = idx;
+      const bank = testBanks[activeBankIndex];
+      currentQuestionIndex = 0;
+      userAnswers = new Array(bank.questions.length).fill(null);
+      flaggedQuestions = new Array(bank.questions.length).fill(false);
+      isReviewMode = false;
+
+      document.getElementById("quiz-title").textContent = bank.title;
+      document.getElementById("quiz-subtitle").textContent = `${bank.questions.length} ta savol • ${bank.durationMinutes} daqiqa vaqt`;
+      populateBankSelector();
+
+      // Taymerni sozlash
+      initialTotalSeconds = bank.durationMinutes * 60;
+      remainingSeconds = initialTotalSeconds;
+      startTimer();
+
+      renderCurrentQuestion();
+      renderQuestionGrid();
+      updateProgress();
+    }
+
+    function restartCurrentQuiz() {
+      loadTestBank(activeBankIndex);
+      showToast("Test qaytadan boshlandi!", "info");
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        if (isReviewMode) {
+          clearInterval(timerInterval);
+          return;
+        }
+        remainingSeconds--;
+        updateTimerDisplay();
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          showToast("Ajratilgan vaqt tugadi! Natijalar hisoblanmoqda...", "warning");
+          finishQuiz();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(Math.max(0, remainingSeconds) / 60);
+      const secs = Math.max(0, remainingSeconds) % 60;
+      const formatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      const display = document.getElementById("timer-display");
+      const box = document.getElementById("timer-box");
+      display.textContent = formatted;
+
+      if (remainingSeconds <= 60 && !isReviewMode) {
+        box.classList.add("animate-pulse", "bg-rose-100", "text-rose-700", "border-rose-300");
+      } else {
+        box.classList.remove("animate-pulse", "bg-rose-100", "text-rose-700", "border-rose-300");
+      }
+    }
+
+    function renderCurrentQuestion() {
+      const bank = testBanks[activeBankIndex];
+      const q = bank.questions[currentQuestionIndex];
+      const total = bank.questions.length;
+
+      document.getElementById("question-badge").textContent = `Savol ${currentQuestionIndex + 1} / ${total}`;
+      document.getElementById("question-text").textContent = q.question;
+
+      // Flag tugmasi holati
+      const flagBtn = document.getElementById("flag-btn");
+      if (flaggedQuestions[currentQuestionIndex]) {
+        flagBtn.classList.add("bg-amber-50", "dark:bg-amber-950/60", "border-amber-400", "text-amber-700", "dark:text-amber-300");
+        flagBtn.innerHTML = `<i class="fa-solid fa-flag"></i><span>Belgilangan</span>`;
+      } else {
+        flagBtn.classList.remove("bg-amber-50", "dark:bg-amber-950/60", "border-amber-400", "text-amber-700", "dark:text-amber-300");
+        flagBtn.innerHTML = `<i class="fa-regular fa-flag"></i><span>Keyinroq ko‘rish (Belgilash)</span>`;
+      }
+
+      // Variantlarni chizish
+      const letters = ["A", "B", "C", "D", "E", "F"];
+      const selectedIdx = userAnswers[currentQuestionIndex];
+
+      const optionsHtml = q.options
+        .map((opt, idx) => {
+          let cardClass =
+            "border-slate-200 dark:border-slate-700 hover:border-brand-400 dark:hover:border-brand-500 bg-slate-50/50 dark:bg-slate-800/40";
+          let badgeClass =
+            "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700";
+          let statusIcon = "";
+
+          if (isReviewMode) {
+            if (idx === q.correct) {
+              cardClass = "border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/50";
+              badgeClass = "bg-emerald-600 text-white border-emerald-600";
+              statusIcon = `<i class="fa-solid fa-circle-check text-emerald-600 dark:text-emerald-400 text-lg"></i>`;
+            } else if (idx === selectedIdx && selectedIdx !== q.correct) {
+              cardClass = "border-rose-500 bg-rose-50/80 dark:bg-rose-950/50";
+              badgeClass = "bg-rose-600 text-white border-rose-600";
+              statusIcon = `<i class="fa-solid fa-circle-xmark text-rose-600 dark:text-rose-400 text-lg"></i>`;
+            }
+          } else if (selectedIdx === idx) {
+            cardClass = "border-brand-600 bg-brand-50/80 dark:bg-brand-950/50 ring-2 ring-brand-500/20";
+            badgeClass = "bg-brand-600 text-white border-brand-600";
+          }
+
+          return `
+            <button onclick="selectOption(${idx})" ${isReviewMode ? "disabled" : ""}
+              class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center justify-between gap-4 ${cardClass}">
+              <div class="flex items-center gap-3.5">
+                <span class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 transition ${badgeClass}">
+                  ${letters[idx] || idx + 1}
+                </span>
+                <span class="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-100">${escapeHtml(opt)}</span>
+              </div>
+              ${statusIcon}
+            </button>
+          `;
+        })
+        .join("");
+
+      document.getElementById("options-container").innerHTML = optionsHtml;
+
+      // Izoh qutisi (Review rejimida)
+      const expBox = document.getElementById("explanation-box");
+      if (isReviewMode && q.explanation) {
+        expBox.classList.remove("hidden");
+        document.getElementById("explanation-text").textContent = q.explanation;
+      } else {
+        expBox.classList.add("hidden");
+      }
+
+      // Oldingi / Keyingi tugmalar holati
+      document.getElementById("prev-q-btn").disabled = currentQuestionIndex === 0;
+      document.getElementById("next-q-btn").disabled = currentQuestionIndex === total - 1;
+
+      const finishBtn = document.getElementById("finish-quiz-btn");
+      if (isReviewMode) {
+        finishBtn.innerHTML = `<i class="fa-solid fa-chart-simple"></i><span>Natija Oynasi</span>`;
+      } else {
+        finishBtn.innerHTML = `<i class="fa-solid fa-check-double"></i><span>Testni Yakunlash</span>`;
+      }
+    }
+
+    function selectOption(optIdx) {
+      if (isReviewMode) return;
+      userAnswers[currentQuestionIndex] = optIdx;
+      renderCurrentQuestion();
+      renderQuestionGrid();
+      updateProgress();
+    }
+
+    function toggleFlagQuestion() {
+      flaggedQuestions[currentQuestionIndex] = !flaggedQuestions[currentQuestionIndex];
+      renderCurrentQuestion();
+      renderQuestionGrid();
+    }
+
+    function navigateQuestion(step) {
+      const total = testBanks[activeBankIndex].questions.length;
+      const nextIdx = currentQuestionIndex + step;
+      if (nextIdx >= 0 && nextIdx < total) {
+        currentQuestionIndex = nextIdx;
+        renderCurrentQuestion();
+        renderQuestionGrid();
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      currentQuestionIndex = idx;
+      renderCurrentQuestion();
+      renderQuestionGrid();
+    }
+
+    function renderQuestionGrid() {
+      const bank = testBanks[activeBankIndex];
+      const grid = document.getElementById("question-grid");
+
+      grid.innerHTML = bank.questions
+        .map((q, idx) => {
+          let btnClass =
+            "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700";
+
+          if (isReviewMode) {
+            if (userAnswers[idx] === q.correct) {
+              btnClass = "bg-emerald-500 text-white border-emerald-600";
+            } else {
+              btnClass = "bg-rose-500 text-white border-rose-600";
+            }
+          } else if (idx === currentQuestionIndex) {
+            btnClass = "bg-brand-600 text-white border-brand-600 shadow-sm";
+          } else if (flaggedQuestions[idx]) {
+            btnClass = "bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 border-amber-400";
+          } else if (userAnswers[idx] !== null) {
+            btnClass = "bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 border-emerald-400";
+          }
+
+          return `
+            <button onclick="jumpToQuestion(${idx})"
+              class="h-10 rounded-xl border font-bold text-xs transition flex items-center justify-center relative ${btnClass}">
+              ${idx + 1}
+              ${flaggedQuestions[idx] ? `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 absolute top-1 right-1"></span>` : ""}
+            </button>
+          `;
+        })
+        .join("");
+    }
+
+    function updateProgress() {
+      const total = testBanks[activeBankIndex].questions.length;
+      const answeredCount = userAnswers.filter((ans) => ans !== null).length;
+      const percent = Math.round((answeredCount / total) * 100);
+
+      document.getElementById("progress-text").textContent = `${answeredCount} / ${total} javob berildi`;
+      document.getElementById("progress-percent").textContent = `${percent}%`;
+      document.getElementById("progress-bar").style.width = `${percent}%`;
+    }
+
+    // ==================== TESTNI YAKUNLASH VA NATIJALAR ====================
+    function finishQuiz() {
+      clearInterval(timerInterval);
+      const bank = testBanks[activeBankIndex];
+      const total = bank.questions.length;
+      let correctCount = 0;
+
+      bank.questions.forEach((q, idx) => {
+        if (userAnswers[idx] === q.correct) correctCount++;
+      });
+
+      const percent = Math.round((correctCount / total) * 100);
+      const spentSecs = Math.max(1, initialTotalSeconds - remainingSeconds);
+      const spentFormatted = `${String(Math.floor(spentSecs / 60)).padStart(2, "0")}:${String(spentSecs % 60).padStart(2, "0")}`;
+
+      document.getElementById("result-test-name").textContent = bank.title;
+      document.getElementById("res-score-percent").textContent = `${percent}%`;
+      document.getElementById("res-correct-count").textContent = `${correctCount} / ${total}`;
+      document.getElementById("res-time-spent").textContent = spentFormatted;
+
+      const verdict = document.getElementById("res-verdict");
+      const iconWrapper = document.getElementById("result-icon-wrapper");
+
+      if (percent >= 80) {
+        verdict.textContent = "A'lo natija! Siz imtihondan muvaffaqiyatli o‘tdingiz.";
+        iconWrapper.className = "w-20 h-20 rounded-full mx-auto flex items-center justify-center text-3xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400";
+        iconWrapper.innerHTML = `<i class="fa-solid fa-trophy"></i>`;
+      } else if (percent >= 60) {
+        verdict.textContent = "Yaxshi natija! Biroz takrorlash bilan yanada yuqori ball olishingiz mumkin.";
+        iconWrapper.className = "w-20 h-20 rounded-full mx-auto flex items-center justify-center text-3xl bg-amber-100 text-amber-600 dark:bg-amber-950 dark:text-amber-400";
+        iconWrapper.innerHTML = `<i class="fa-solid fa-medal"></i>`;
+      } else {
+        verdict.textContent = "Qoniqarsiz natija. Xatolar ustida ishlab, testni qayta topshirib ko‘ring.";
+        iconWrapper.className = "w-20 h-20 rounded-full mx-auto flex items-center justify-center text-3xl bg-rose-100 text-rose-600 dark:bg-rose-950 dark:text-rose-400";
+        iconWrapper.innerHTML = `<i class="fa-solid fa-book-open-reader"></i>`;
+      }
+
+      isReviewMode = true;
+      renderCurrentQuestion();
+      renderQuestionGrid();
+
+      const modal = document.getElementById("result-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeResultModal() {
+      const modal = document.getElementById("result-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function reviewAnswersFromModal() {
+      closeResultModal();
+      currentQuestionIndex = 0;
+      renderCurrentQuestion();
+      renderQuestionGrid();
+      showToast("Tahlil rejimi yoqildi. Har bir savolning to'g'ri javobi va izohini ko'rishingiz mumkin.", "info");
+    }
+
+    // ==================== TEST KONSTRUKTORI ====================
+    function addQuestionToBuilder() {
+      const qText = document.getElementById("new-q-text").value.trim();
+      const opts = [
+        document.getElementById("new-opt-0").value.trim(),
+        document.getElementById("new-opt-1").value.trim(),
+        document.getElementById("new-opt-2").value.trim(),
+        document.getElementById("new-opt-3").value.trim()
+      ];
+      const correct = parseInt(document.getElementById("new-correct-idx").value, 10);
+      const explanation = document.getElementById("new-q-exp").value.trim();
+
+      if (!qText) {
+        showToast("Iltimos, savol matnini kiriting!", "warning");
+        return;
+      }
+      if (opts.some((o) => !o)) {
+        showToast("Barcha 4 ta javob variantini to‘ldiring!", "warning");
+        return;
+      }
+
+      builderQuestions.push({ question: qText, options: opts, correct, explanation });
+
+      // Formani tozalash
+      document.getElementById("new-q-text").value = "";
+      document.getElementById("new-opt-0").value = "";
+      document.getElementById("new-opt-1").value = "";
+      document.getElementById("new-opt-2").value = "";
+      document.getElementById("new-opt-3").value = "";
+      document.getElementById("new-q-exp").value = "";
+
+      renderBuilderList();
+      showToast("Savol ro‘yxatga muvaffaqiyatli qo‘shildi!", "success");
+    }
+
+    function removeBuilderQuestion(idx) {
+      builderQuestions.splice(idx, 1);
+      renderBuilderList();
+    }
+
+    function clearBuilderQuestions() {
+      builderQuestions = [];
+      renderBuilderList();
+      showToast("Savollar ro‘yxati tozalandi.", "info");
+    }
+
+    function renderBuilderList() {
+      document.getElementById("builder-count").textContent = builderQuestions.length;
+      const list = document.getElementById("builder-questions-list");
+
+      if (builderQuestions.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-8 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-sm text-slate-500">
+            Hozircha savollar yo‘q. Yuqoridagi forma orqali yangi savol qo‘shing.
+          </div>
+        `;
+        return;
+      }
+
+      const letters = ["A", "B", "C", "D"];
+      list.innerHTML = builderQuestions
+        .map(
+          (item, idx) => `
+          <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex items-start justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="font-bold text-sm text-slate-900 dark:text-white">
+                <span class="text-brand-600 dark:text-brand-400 mr-1">${idx + 1}.</span> ${escapeHtml(item.question)}
+              </div>
+              <div class="flex flex-wrap gap-2 text-xs">
+                ${item.options
+                  .map(
+                    (o, oIdx) => `
+                    <span class="px-2.5 py-1 rounded-lg ${
+                      oIdx === item.correct
+                        ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-semibold border border-emerald-300 dark:border-emerald-700"
+                        : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700"
+                    }">
+                      ${letters[oIdx]}: ${escapeHtml(o)}
+                    </span>`
+                  )
+                  .join("")}
+              </div>
+            </div>
+            <button onclick="removeBuilderQuestion(${idx})" title="O'chirish"
+              class="w-8 h-8 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/60 flex items-center justify-center shrink-0 transition">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function runCustomBuiltTest() {
+      if (builderQuestions.length === 0) {
+        showToast("Ishga tushirish uchun kamida 1 ta savol tuzing!", "warning");
+        return;
+      }
+      const title = document.getElementById("builder-title").value.trim() || "Maxsus Test";
+      const duration = Math.max(1, parseInt(document.getElementById("builder-duration").value, 10) || 10);
+
+      const newBank = {
+        id: "custom_" + Date.now(),
+        title,
+        category: "Maxsus test",
+        durationMinutes: duration,
+        description: "Foydalanuvchi tomonidan konstruktorda yaratilgan test.",
+        questions: JSON.parse(JSON.stringify(builderQuestions))
+      };
+
+      testBanks.unshift(newBank);
+      renderDemoBanksGrid();
+      populateBankSelector();
+      loadTestBank(0);
+      switchTab("quiz");
+      showToast(`"${title}" testi ishga tushirildi!`, "success");
+    }
+
+    function downloadBuiltTest(format) {
+      if (builderQuestions.length === 0) {
+        showToast("Yuklab olish uchun kamida 1 ta savol qo‘shing!", "warning");
+        return;
+      }
+      const title = document.getElementById("builder-title").value.trim() || "Assyst_Test";
+      const duration = parseInt(document.getElementById("builder-duration").value, 10) || 10;
+
+      if (format === "json") {
+        const payload = JSON.stringify({ title, durationMinutes: duration, questions: builderQuestions }, null, 2);
+        triggerFileDownload(payload, `${title.replace(/\s+/g, "_")}.json`, "application/json");
+      } else {
+        let qstContent = `# ${title}\n`;
+        builderQuestions.forEach((q) => {
+          qstContent += `\n? ${q.question}\n`;
+          q.options.forEach((opt, idx) => {
+            qstContent += `${idx === q.correct ? "+" : "-"} ${opt}\n`;
+          });
+        });
+        triggerFileDownload(qstContent, `${title.replace(/\s+/g, "_")}.qst`, "text/plain");
+      }
+      showToast(`Fayl .${format.toUpperCase()} formatida yuklab olindi!`, "success");
+    }
+
+    // ==================== FAYL YUKLASH VA PARSER (.QST / .JSON / .TXT) ====================
+    function setupDropzone() {
+      const dz = document.getElementById("dropzone");
+      ["dragenter", "dragover"].forEach((evt) => {
+        dz.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dz.classList.add("border-brand-500", "bg-brand-50/40", "dark:bg-brand-950/30");
+        });
+      });
+      ["dragleave", "drop"].forEach((evt) => {
+        dz.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dz.classList.remove("border-brand-500", "bg-brand-50/40", "dark:bg-brand-950/30");
+        });
+      });
+      dz.addEventListener("drop", (e) => {
+        const file = e.dataTransfer.files[0];
+        if (file) processUploadedFile(file);
+      });
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (file) processUploadedFile(file);
+      event.target.value = "";
+    }
+
+    function processUploadedFile(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = e.target.result;
+        const fileNameClean = file.name.replace(/\.[^/.]+$/, "");
+        let parsedQuestions = [];
+        let parsedTitle = fileNameClean;
+        let parsedDuration = 10;
+
+        try {
+          if (file.name.toLowerCase().endsWith(".json")) {
+            const data = JSON.parse(content);
+            if (Array.isArray(data)) {
+              parsedQuestions = data;
+            } else if (data.questions && Array.isArray(data.questions)) {
+              parsedQuestions = data.questions;
+              if (data.title) parsedTitle = data.title;
+              if (data.durationMinutes) parsedDuration = data.durationMinutes;
+            }
+          } else {
+            // .qst yoki .txt formatini tahlil qilish (? savol, + to'g'ri, - noto'g'ri)
+            parsedQuestions = parseQstText(content);
+          }
+
+          if (!parsedQuestions || parsedQuestions.length === 0) {
+            showToast("Fayl ichidan savollar topilmadi. Sintaksisni tekshiring!", "warning");
+            return;
+          }
+
+          const importedBank = {
+            id: "imported_" + Date.now(),
+            title: parsedTitle,
+            category: "Yuklangan fayl",
+            durationMinutes: parsedDuration,
+            description: `"${file.name}" faylidan yuklangan test bazasi.`,
+            questions: parsedQuestions
+          };
+
+          testBanks.unshift(importedBank);
+          renderDemoBanksGrid();
+          populateBankSelector();
+          loadTestBank(0);
+          switchTab("quiz");
+          showToast(`"${file.name}" muvaffaqiyatli yuklandi (${parsedQuestions.length} ta savol)!`, "success");
+        } catch (err) {
+          showToast("Faylni o‘qishda xatolik yuz berdi. Format noto‘g‘ri.", "warning");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function parseQstText(text) {
+      const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const questions = [];
+      let currentQ = null;
+
+      lines.forEach((line) => {
+        if (line.startsWith("?")) {
+          if (currentQ && currentQ.options.length >= 2) {
+            if (currentQ.correct === -1) currentQ.correct = 0;
+            questions.push(currentQ);
+          }
+          currentQ = {
+            question: line.substring(1).trim(),
+            options: [],
+            correct: -1,
+            explanation: "Yuklangan .QST fayldan olingan savol."
+          };
+        } else if ((line.startsWith("+") || line.startsWith("-")) && currentQ) {
+          const isCorrect = line.startsWith("+");
+          const optText = line.substring(1).trim();
+          if (isCorrect && currentQ.correct === -1) {
+            currentQ.correct = currentQ.options.length;
+          }
+          currentQ.options.push(optText);
+        }
+      });
+
+      if (currentQ && currentQ.options.length >= 2) {
+        if (currentQ.correct === -1) currentQ.correct = 0;
+        questions.push(currentQ);
+      }
+      return questions;
+    }
+
+    function downloadSampleFile(type) {
+      if (type === "qst") {
+        const sampleQst = `? Assyst Web nima uchun ishlab chiqilgan?
++ Noutbuk va kompyuter brauzerlarida test yechish va taqdimot qilish uchun
+- Faqat rasm chizish uchun
+- Video montaj qilish uchun
+- Musiqa tinglash uchun
+
+? Qaysi fayl kengaytmasi klassik test bazalarini bildiradi?
+- .mp3
++ .qst
+- .jpg
+- .exe`;
+        triggerFileDownload(sampleQst, "namuna_test.qst", "text/plain");
+      } else {
+        const sampleJson = JSON.stringify(
+          {
+            title: "Namuna JSON Imtihon",
+            durationMinutes: 5,
+            questions: [
+              {
+                question: "Veb-sahifalarga zamonaviy uslub berish uchun qaysi CSS freymvork ishlatilgan?",
+                options: ["Tailwind CSS", "Django", "Laravel", "Unity"],
+                correct: 0,
+                explanation: "Ushbu ilova interfeysi Tailwind CSS yordamida qurilgan."
+              },
+              {
+                question: "Kompyuterning asosiy hisoblash qurilmasi nima deb ataladi?",
+                options: ["Printer", "Protsessor (CPU)", "Skaner", "Klaviatura"],
+                correct: 1,
+                explanation: "CPU (Central Processing Unit) barcha mantiqiy va arifmetik amallarni bajaradi."
+              }
+            ]
+          },
+          null,
+          2
+        );
+        triggerFileDownload(sampleJson, "namuna_test.json", "application/json");
+      }
+      showToast(`Namuna .${type.toUpperCase()} fayli yuklab olindi!`, "info");
+    }
+
+    // ==================== YORDAMCHI FUNKSIYALAR ====================
+    function triggerFileDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+
+      let colors = "bg-slate-900 text-white border-slate-700";
+      let icon = "fa-circle-info text-brand-400";
+      if (type === "success") {
+        colors = "bg-emerald-950 text-emerald-100 border-emerald-700";
+        icon = "fa-circle-check text-emerald-400";
+      } else if (type === "warning") {
+        colors = "bg-amber-950 text-amber-100 border-amber-700";
+        icon = "fa-triangle-exclamation text-amber-400";
+      }
+
+      toast.className = `pointer-events-auto p-3.5 rounded-2xl border shadow-xl text-xs sm:text-sm font-medium flex items-center gap-3 animate-fade-in ${colors}`;
+      toast.innerHTML = `<i class="fa-solid ${icon} text-base"></i><span>${escapeHtml(message)}</span>`;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        toast.style.transition = "all 0.25s ease";
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
